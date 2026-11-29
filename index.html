@@ -376,8 +376,17 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 <script>
 // ================= DATA =================
 const NUMS = [null,'אַחַת','שְׁתַּיִם','שָׁלוֹשׁ','אַרְבַּע','חָמֵשׁ','שֵׁשׁ','שֶׁבַע','שְׁמוֹנֶה','תֵּשַׁע','עֶשֶׂר'];
-const OBJS = ['🍎','🐥','⭐','🎈','🐟','🌸','🚗','🍓','🐞','🧸','🍪','🦋'];
-const FOODS = ['🍪','🍎','🍓','🍌','🧁','🥕','🍩','🍇','🍒'];
+const NUMS_M = [null,'אֶחָד','שְׁנַיִם','שְׁלוֹשָׁה','אַרְבָּעָה','חֲמִשָּׁה','שִׁשָּׁה','שִׁבְעָה','שְׁמוֹנָה','תִּשְׁעָה','עֲשָׂרָה'];
+// Countable things with grammatical gender so numbers agree with the noun (ארבעה בלונים / ארבע עוגיות).
+const T = (e,sg,pl,m) => ({e,sg,pl,m});
+const OBJS = [T('🍎','תַּפּוּחַ','תַּפּוּחִים',1),T('🐥','אֶפְרוֹחַ','אֶפְרוֹחִים',1),T('⭐','כּוֹכָב','כּוֹכָבִים',1),T('🎈','בָּלוֹן','בָּלוֹנִים',1),
+  T('🐟','דָּג','דָּגִים',1),T('🌸','פֶּרַח','פְּרָחִים',1),T('🚗','מְכוֹנִית','מְכוֹנִיּוֹת',0),T('🍓','תּוּת','תּוּתִים',1),
+  T('🐸','צְפַרְדֵּעַ','צְפַרְדְּעִים',0),T('🧸','דֻּבִּי','דֻּבִּים',1),T('🍪','עוּגִיָּה','עוּגִיּוֹת',0),T('🦋','פַּרְפַּר','פַּרְפָּרִים',1),T('🍌','בָּנָנָה','בָּנָנוֹת',0)];
+const FOODS = [T('🍪','עוּגִיָּה','עוּגִיּוֹת',0),T('🍎','תַּפּוּחַ','תַּפּוּחִים',1),T('🍓','תּוּת','תּוּתִים',1),T('🍌','בָּנָנָה','בָּנָנוֹת',0),
+  T('🧁','קַפְּקֵייק','קַפְּקֵייקִים',1),T('🥕','גֶּזֶר','גְּזָרִים',1),T('🍩','סֻפְגָּנִיָּה','סֻפְגָּנִיּוֹת',0),T('🍒','דֻּבְדְּבָן','דֻּבְדְּבָנִים',1)];
+const cnt = (n,o) => (o.m ? NUMS_M : NUMS)[n];                       // counting aloud: אחד, שניים, שלושה…
+const qty = (n,o) => n===1 ? `${o.sg} ${o.m?'אֶחָד':'אַחַת'}`          // תפוח אחד / שני תפוחים / ארבע עוגיות
+  : `${n===2 ? (o.m?'שְׁנֵי':'שְׁתֵּי') : cnt(n,o)} ${o.pl}`;
 const COLORS = ['#ff5fa2','#3fa9ff','#2ecc8f','#ff9f43','#7c5cff','#ff6b6b','#14c4c4','#f7b500'];
 const LETTERS = [
   {l:'א',n:'אָלֶף',s:'אַ',w:'אַרְיֵה',e:'🦁'},{l:'ב',n:'בֵּית',s:'בַּ',w:'בָּנָנָה',e:'🍌'},
@@ -515,6 +524,9 @@ function stopSpeech(){
 }
 async function say(text){
   stopSpeech(); const my = speakToken;
+  for (const part of [].concat(text)) { if (my !== speakToken) return; await sayOne(part, my); }
+}
+async function sayOne(text, my){
   if (!clipSet) await Promise.race([clipsReady, new Promise(r=>setTimeout(r,1500))]);
   const k = clipKey(text);
   if (clipSet && clipSet.has(k)) {
@@ -621,7 +633,8 @@ async function win(line){
   const me=G; if(!me) return;
   S.stars++; save(); updateHUD(); sfx.win(); confetti(30); owlDo('happy',1000);
   me.round++; renderDots();
-  await buddy(`${line ? line+' ' : ''}${pick(PRAISE)}`);
+  const p = pick(PRAISE);
+  await buddy(line ? `${line} ${p}` : p, line ? [line, p] : p);
   if (G!==me) return;
   if (me.round>=me.total) later(reward,300); else later(nextRound,400);
 }
@@ -687,7 +700,7 @@ function targetGame(kind, mode){
         win();
       } else {
         f.classList.remove('nope'); void f.offsetWidth; f.classList.add('nope'); sfx.no();
-        say(isNum ? `זֶה ${name(v)}` : `זוֹ ${name(v)}`);
+        say(isNum ? `זֶה הַמִּסְפָּר ${name(v)}` : `זוֹ ${name(v)}`);
       }
     }});
     const what = mode==='rise' ? 'הַבָּלוֹן' : 'הַדָּג';
@@ -702,24 +715,24 @@ const GAMES = {
   // --- count together (learn) ---
   count:{ next(){
     const n = S.countN = (S.countN % S.maxNum) + 1; save();
-    const emoji = OBJS[(n-1)%OBJS.length];
+    const obj = OBJS[(n-1)%OBJS.length], emoji = obj.e;
     const st=$('#stage');
     st.innerHTML = `<div class="num-hero" id="hero"><div class="digit">${n}</div><div class="numword">${NUMS[n]}</div></div>
-      <div class="panel"><div class="objects" id="objs"></div></div><div class="hint">👆 גַּעִי בְּכָל אֶחָד וְנִסְפֹּר</div>`;
+      <div class="panel"><div class="objects" id="objs"></div></div><div class="hint">👆 גַּעִי בַּצִּיּוּרִים וְנִסְפֹּר</div>`;
     $('#hero').onclick=()=>say(NUMS[n]);
     let c=0, done=false;
     for(let i=0;i<n;i++){ const o=h('span','obj',emoji); o.style.animationDelay=(i*.08)+'s';
       o.onclick=()=>{ if(done||o.classList.contains('counted')) return;
         c++; o.classList.add('counted'); o.append(h('span','badge',c)); sfx.tap(c);
-        if(c===n){ done=true; say(NUMS[c]).then(()=>{ $('#hero').classList.add('wobble'); win(`יֵשׁ ${NUMS[n]}!`); }); }
-        else say(NUMS[c]);
+        if(c===n){ done=true; say(cnt(c,obj)).then(()=>{ $('#hero').classList.add('wobble'); win(`יֵשׁ ${qty(n,obj)}!`); }); }
+        else say(cnt(c,obj));
       }; $('#objs').append(o); }
-    buddy(`זֶה הַמִּסְפָּר ${n}. בּוֹאִי נִסְפֹּר!`, `זֶה הַמִּסְפָּר ${NUMS[n]}. בּוֹאִי נִסְפֹּר!`);
+    buddy(`זֶה הַמִּסְפָּר ${n}. בּוֹאִי נִסְפֹּר!`, `זֶה הַמִּסְפָּר ${NUMS[n]}. בּוֹאִי נִסְפֹּר ${obj.pl}!`);
   }},
 
   // --- feed the monster ---
   feed:{ next(){
-    const n = 1 + rand(S.maxNum), food = pick(FOODS);
+    const n = 1 + rand(S.maxNum), fo = pick(FOODS), food = fo.e;
     const st=$('#stage');
     st.innerHTML = `<div class="feed-top"><div class="want panel"><div class="digit">${n}</div><div class="slots">${'<i></i>'.repeat(n)}</div></div>${monsterSVG()}</div><div class="tray" id="tray"></div>`;
     const mon=$('.monster'), mouth=$('.mouth-hole');
@@ -729,31 +742,31 @@ const GAMES = {
       b.onclick=()=>{ if(done||b.style.visibility==='hidden') return;
         fed++; const k=fed; b.style.visibility='hidden'; fly(b, mouth, food);
         setTimeout(()=>{ mon.classList.remove('chomp'); void mon.getBoundingClientRect(); mon.classList.add('chomp'); sfx.chomp(); $$('.slots i')[k-1]?.classList.add('on'); }, 420);
-        if(fed===n){ done=true; later(async()=>{ say(NUMS[n]); await new Promise(r=>setTimeout(r,700)); mon.classList.add('yay'); win(`יַאמִּי! אָכַלְתִּי ${NUMS[n]}!`); }, 500); }
-        else say(NUMS[fed]);
+        if(fed===n){ done=true; later(async()=>{ say(cnt(n,fo)); await new Promise(r=>setTimeout(r,700)); mon.classList.add('yay'); win(`יַאמִּי! אָכַלְתִּי ${qty(n,fo)}!`); }, 500); }
+        else say(cnt(fed,fo));
       }; $('#tray').append(b); }
-    buddy(`הַמִּפְלֶצֶת רְעֵבָה! תְּנִי לָהּ ${n}`, `הַמִּפְלֶצֶת רְעֵבָה! תְּנִי לָהּ ${NUMS[n]}`);
+    buddy(`הַמִּפְלֶצֶת רְעֵבָה! תְּנִי לָהּ ${n}`, `הַמִּפְלֶצֶת רְעֵבָה! תְּנִי לָהּ ${qty(n,fo)}`);
   }},
 
   balloonsNum: targetGame('num','rise'),
 
   // --- how many ---
   howMany:{ next(){
-    const n=1+rand(S.maxNum), emoji=pick(OBJS);
+    const n=1+rand(S.maxNum), obj=pick(OBJS), emoji=obj.e;
     const st=$('#stage');
     st.innerHTML=`<div class="panel"><div class="objects" id="objs"></div></div>`;
     let c=0;
     for(let i=0;i<n;i++){ const o=h('span','obj',emoji); o.style.animationDelay=(i*.08)+'s';
-      o.onclick=()=>{ if(o.classList.contains('counted')) return; c++; o.classList.add('counted'); o.append(h('span','badge',c)); sfx.tap(c); say(NUMS[c]); };
+      o.onclick=()=>{ if(o.classList.contains('counted')) return; c++; o.classList.add('counted'); o.append(h('span','badge',c)); sfx.tap(c); say(cnt(c,obj)); };
       $('#objs').append(o); }
     const row=h('div','choices'); let locked=false;
     choices(n,nrange()).forEach((v,i)=>{ const b=h('button','choice',v); b.style.color=COLORS[(v+1)%COLORS.length]; b.style.animationDelay=(.2+i*.08)+'s';
       b.onclick=async()=>{ if(locked) return;
-        if(v===n){ locked=true; b.classList.add('right'); $$('.choice').forEach(x=>x!==b&&x.classList.add('dim')); await say(`יֵשׁ ${NUMS[n]}`); win(); }
+        if(v===n){ locked=true; b.classList.add('right'); $$('.choice').forEach(x=>x!==b&&x.classList.add('dim')); await say(`יֵשׁ ${qty(n,obj)}!`); win(); }
         else { shake(b); say('נַסִּי שׁוּב. גַּעִי בַּצִּיּוּרִים וְנִסְפֹּר'); }
       }; row.append(b); });
     st.append(row);
-    buddy('כַּמָּה יֵשׁ? 🤔', 'כַּמָּה יֵשׁ? בּוֹאִי נִסְפֹּר');
+    buddy(`כַּמָּה ${obj.pl} יֵשׁ? 🤔`, `כַּמָּה ${obj.pl} יֵשׁ? בּוֹאִי נִסְפֹּר`);
   }},
 
   // --- train: missing number ---
@@ -772,7 +785,7 @@ const GAMES = {
           await say(seq.map(x=>NUMS[x]).join(', '));
           sfx.whoosh(); $('#train').classList.add('go'); await new Promise(r=>setTimeout(r,900));
           win('צ׳וּ צ׳וּ!');
-        } else { shake(b); say(`זֶה ${NUMS[v]}. נַסִּי שׁוּב`); }
+        } else { shake(b); say(`זֶה הַמִּסְפָּר ${NUMS[v]}. נַסִּי שׁוּב`); }
       }; row.append(b); });
     st.append(row);
     buddy('אֵיזֶה מִסְפָּר חָסֵר בָּרַכֶּבֶת?', `אֵיזֶה מִסְפָּר חָסֵר בָּרַכֶּבֶת? ${seq.map(x=>x===miss?'הממ':NUMS[x]).join(', ')}`);
@@ -787,7 +800,7 @@ const GAMES = {
       <div class="word-card" id="wc"><span class="wemoji">${L.e}</span><span class="wtext"><b>${first}</b>${L.w.slice(first.length)}</span></div>`;
     const speak=()=>{ owlDo('talk'); return say(`${L.n}. ${L.s}... ${L.s}... ${L.w}`); };
     $('#lc').onclick=()=>{ sfx.tap(2); $('#lc').classList.remove('wobble'); void $('#lc').offsetWidth; $('#lc').classList.add('wobble'); speak(); };
-    $('#wc').onclick=()=>{ sfx.tap(5); say(`${L.w}. ${L.w} מַתְחִיל בְּ${L.n}`); };
+    $('#wc').onclick=()=>{ sfx.tap(5); say(`${L.w}. הַמִּלָּה ${L.w} מַתְחִילָה בְּ${L.n}`); };
     buddy(`זוֹ הָאוֹת ${L.n}`, `זוֹ הָאוֹת ${L.n}. ${L.s}... ${L.s}... כְּמוֹ ${L.w}`).then(()=>{
       if(G?.id!=='learn') return;
       const nb=h('button','next-btn','⬅'); nb.onclick=()=>{ nb.remove(); win(); }; st.append(nb);
@@ -829,11 +842,11 @@ const GAMES = {
     const row=h('div','choices'); let locked=false;
     choices(i,lpool()).forEach((v,k)=>{ const b=h('button','choice',LETTERS[v].l); b.style.color=COLORS[v%COLORS.length]; b.style.animationDelay=(.2+k*.08)+'s';
       b.onclick=async()=>{ if(locked) return;
-        if(v===i){ locked=true; b.classList.add('right'); $$('.choice').forEach(x=>x!==b&&x.classList.add('dim')); await say(`${L.w} מַתְחִיל בְּ${L.n}`); win(); }
+        if(v===i){ locked=true; b.classList.add('right'); $$('.choice').forEach(x=>x!==b&&x.classList.add('dim')); await say(`הַמִּלָּה ${L.w} מַתְחִילָה בְּ${L.n}`); win(); }
         else { shake(b); say(`זוֹ ${LETTERS[v].n}. נַסִּי שׁוּב`); }
       }; row.append(b); });
     st.append(row);
-    buddy(`בְּאֵיזוֹ אוֹת מַתְחִיל ${L.w}?`, `${L.w}. בְּאֵיזוֹ אוֹת מַתְחִיל ${L.w}? ${L.s}... ${L.w}`);
+    buddy(`בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה ${L.w}?`, `${L.w}. בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה ${L.w}? ${L.s}... ${L.w}`);
   }},
 };
 

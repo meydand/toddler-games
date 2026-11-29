@@ -1,5 +1,5 @@
 // Network-first for the app so updates show immediately; cache-first for voice clips (immutable, keyed by text hash).
-const CACHE = 'yanshufi-v2';
+const CACHE = 'yanshufi-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './audio/index.json'];
 
 self.addEventListener('install', e => {

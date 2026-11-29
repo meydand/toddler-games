@@ -4,8 +4,8 @@ const fs = require('fs'), path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const grab = (from, to) => { const a = html.indexOf(from), b = html.indexOf(to, a); if (a < 0 || b < 0) throw new Error('missing ' + from); return html.slice(a, b); };
 const src = grab('const NUMS', '// ================= STATE') + grab('function clipKey', '\nlet clipSet') + grab('const NUMS_F', '\nfunction openAlbum');
-const { NUMS, LETTERS, STICKERS, PRAISE, WORLDS, clipKey, albumLine } =
-  new Function(src + ';return {NUMS,LETTERS,STICKERS,PRAISE,WORLDS,clipKey,albumLine};')();
+const { NUMS, NUMS_M, OBJS, FOODS, qty, LETTERS, STICKERS, PRAISE, WORLDS, clipKey, albumLine } =
+  new Function(src + ';return {NUMS,NUMS_M,OBJS,FOODS,qty,LETTERS,STICKERS,PRAISE,WORLDS,clipKey,albumLine};')();
 
 const out = new Set();
 const add = t => out.add(t);
@@ -13,23 +13,22 @@ const add = t => out.add(t);
 add('שָׁלוֹם! אֲנִי יַנְשׁוּפִי. מָה נְשַׂחֵק הַיּוֹם?');
 Object.values(WORLDS).forEach(w => add(w.say));
 
-// win(line) => `${line} ${praise}` or just praise
-const winLines = ['מָצָאת אֶת כָּל הַזּוּגוֹת!', 'צ׳וּ צ׳וּ!'];
-for (let n = 1; n <= 10; n++) winLines.push(`יֵשׁ ${NUMS[n]}!`, `יַאמִּי! אָכַלְתִּי ${NUMS[n]}!`);
-PRAISE.forEach(p => { add(p); winLines.forEach(l => add(`${l} ${p}`)); });
+// win(line) plays [line, praise] as two clips
+PRAISE.forEach(add);
+add('מָצָאת אֶת כָּל הַזּוּגוֹת!'); add('צ׳וּ צ׳וּ!');
 
 STICKERS.forEach(([, n]) => { add(n); add(`קִבַּלְתְּ מַדְבֵּקָה! ${n}!`); });
 for (let k = 0; k <= STICKERS.length; k++) add(albumLine(k));
 
 for (let n = 1; n <= 10; n++) {
   const N = NUMS[n];
-  add(N); add(`זֶה ${N}`); add(`יֵשׁ ${N}`); add(`זֶה ${N}. נַסִּי שׁוּב`);
-  add(`זֶה הַמִּסְפָּר ${N}. בּוֹאִי נִסְפֹּר!`);
-  add(`הַמִּפְלֶצֶת רְעֵבָה! תְּנִי לָהּ ${N}`);
+  add(N); add(NUMS_M[n]); add(`זֶה הַמִּסְפָּר ${N}`); add(`זֶה הַמִּסְפָּר ${N}. נַסִּי שׁוּב`);
   add(`פּוֹצְצִי אֶת הַבָּלוֹן עִם הַמִּסְפָּר ${N}`);
+  OBJS.forEach(o => { add(`זֶה הַמִּסְפָּר ${N}. בּוֹאִי נִסְפֹּר ${o.pl}!`); add(`יֵשׁ ${qty(n, o)}!`); });
+  FOODS.forEach(f => { add(`הַמִּפְלֶצֶת רְעֵבָה! תְּנִי לָהּ ${qty(n, f)}`); add(`יַאמִּי! אָכַלְתִּי ${qty(n, f)}!`); });
 }
 add('נַסִּי שׁוּב. גַּעִי בַּצִּיּוּרִים וְנִסְפֹּר');
-add('כַּמָּה יֵשׁ? בּוֹאִי נִסְפֹּר');
+OBJS.forEach(o => add(`כַּמָּה ${o.pl} יֵשׁ? בּוֹאִי נִסְפֹּר`));
 
 for (let k = 3; k <= 5; k++) for (let s = 1; s + k - 1 <= 10; s++) {
   const seq = Array.from({ length: k }, (_, i) => s + i);
@@ -44,11 +43,11 @@ LETTERS.forEach(L => {
   for (const [verb, what] of [['פּוֹצְצִי אֶת', 'הַבָּלוֹן'], ['תִּפְסִי אֶת', 'הַדָּג']])
     add(`${verb} ${what} עִם הָאוֹת ${L.n}. ${L.s}, כְּמוֹ ${L.w}`);
   add(`${L.n}. ${L.s}... ${L.s}... ${L.w}`);
-  add(`${L.w}. ${L.w} מַתְחִיל בְּ${L.n}`);
+  add(`${L.w}. הַמִּלָּה ${L.w} מַתְחִילָה בְּ${L.n}`);
   add(`זוֹ הָאוֹת ${L.n}. ${L.s}... ${L.s}... כְּמוֹ ${L.w}`);
   add(`${L.n}, כְּמוֹ ${L.w}`); add(`${L.n}, כְּמוֹ ${L.w}!`);
-  add(`${L.w} מַתְחִיל בְּ${L.n}`);
-  add(`${L.w}. בְּאֵיזוֹ אוֹת מַתְחִיל ${L.w}? ${L.s}... ${L.w}`);
+  add(`הַמִּלָּה ${L.w} מַתְחִילָה בְּ${L.n}`);
+  add(`${L.w}. בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה ${L.w}? ${L.s}... ${L.w}`);
 });
 
 const map = {};
