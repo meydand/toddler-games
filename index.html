@@ -483,16 +483,57 @@ let heVoice = null;
 function loadVoices(){
   const vs = speechSynthesis.getVoices();
   heVoice = vs.find(v=>/^he/i.test(v.lang)) || null;
-  $('#voiceInfo').textContent = heVoice ? `🔊 קול: ${heVoice.name}` :
-    '🔇 לא נמצא קול בעברית במכשיר. באייפון: הגדרות › נגישות › תוכן מוקרא › קולות › עברית. במחשב מומלץ Chrome/Edge.';
+  $('#voiceInfo').textContent = '🔊 קול טבעי מוקלט. ' + (heVoice ? `קול גיבוי: ${heVoice.name}` :
+    'לקול גיבוי באייפון: הגדרות › נגישות › תוכן מוקרא › קולות › עברית.');
 }
 if ('speechSynthesis' in window){ speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }
-let speakToken = 0;
-function say(text){
+// Natural voice: pre-recorded neural-TTS clips in audio/<key>.mp3 (see tools/), device TTS as fallback.
+function clipKey(t){ let x=0x811c9dc5; for(let i=0;i<t.length;i++){ x^=t.charCodeAt(i); x=Math.imul(x,0x01000193)>>>0; } return x.toString(16).padStart(8,'0'); }
+let clipSet = null;
+const clipsReady = fetch('audio/index.json').then(r=>r.ok?r.json():[]).then(a=>{ clipSet=new Set(a); }).catch(()=>{ clipSet=new Set(); });
+const clipBufs = new Map();
+let curSrc = null, speakToken = 0;
+function loadClip(k){
+  if (!clipBufs.has(k)) {
+    const p = fetch(`audio/${k}.mp3`).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(ab=>new Promise((ok,bad)=>audio().decodeAudioData(ab,ok,bad)))
+      .then(buf=>{ // neural TTS pads ~0.3s before / ~1s after speech; skip it so counting feels snappy
+        const d=buf.getChannelData(0), th=.01; let a=0, b=d.length-1;
+        while(a<b && Math.abs(d[a])<th) a++; while(b>a && Math.abs(d[b])<th) b--;
+        const off=Math.max(0,a/buf.sampleRate-.04), end=Math.min(buf.duration,b/buf.sampleRate+.12);
+        return {buf, off, len:Math.max(.05,end-off)};
+      });
+    p.catch(()=>clipBufs.delete(k));
+    clipBufs.set(k, p);
+  }
+  return clipBufs.get(k);
+}
+function stopSpeech(){
+  speakToken++;
+  if (curSrc){ try{ curSrc.onended=null; curSrc.stop(); }catch(e){} curSrc=null; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+async function say(text){
+  stopSpeech(); const my = speakToken;
+  if (!clipSet) await Promise.race([clipsReady, new Promise(r=>setTimeout(r,1500))]);
+  const k = clipKey(text);
+  if (clipSet && clipSet.has(k)) {
+    try {
+      const clip = await loadClip(k);
+      if (my !== speakToken) return;
+      return await new Promise(res=>{
+        const a=audio(), s=a.createBufferSource(); s.buffer=clip.buf; s.connect(a.destination);
+        let done=false; const fin=()=>{ if(!done){ done=true; if(curSrc===s) curSrc=null; res(); } };
+        s.onended=fin; curSrc=s; s.start(0, clip.off, clip.len);
+        setTimeout(fin, clip.len*1000+400);
+      });
+    } catch(e) { if (my !== speakToken) return; }
+  }
+  return ttsSay(text, my);
+}
+function ttsSay(text, my){
   return new Promise(res=>{
-    if (!('speechSynthesis' in window)) return res();
-    const my = ++speakToken;
-    speechSynthesis.cancel();
+    if (!('speechSynthesis' in window) || my !== speakToken) return res();
     const u = new SpeechSynthesisUtterance(text);
     u.lang='he-IL'; if (heVoice) u.voice=heVoice; u.rate=.85; u.pitch=1.15;
     let done=false; const fin=()=>{ if(!done){done=true;res();} };
@@ -553,7 +594,7 @@ function fly(fromEl, toEl, html){
 }
 
 // ================= NAVIGATION =================
-function stopGame(){ timers.forEach(clearTimeout); timers=[]; cleanups.forEach(f=>f()); cleanups=[]; if('speechSynthesis' in window) speechSynthesis.cancel(); }
+function stopGame(){ timers.forEach(clearTimeout); timers=[]; cleanups.forEach(f=>f()); cleanups=[]; stopSpeech(); }
 function show(id){
   if (id!=='game') { stopGame(); G=null; }
   $$('.screen').forEach(s=>s.classList.toggle('active', s.id===id));
@@ -797,6 +838,8 @@ const GAMES = {
 };
 
 // ================= ALBUM / SETTINGS =================
+const NUMS_F = [...NUMS, 'אַחַת עֶשְׂרֵה','שְׁתֵּים עֶשְׂרֵה','שְׁלוֹשׁ עֶשְׂרֵה','אַרְבַּע עֶשְׂרֵה','חֲמֵשׁ עֶשְׂרֵה','שֵׁשׁ עֶשְׂרֵה','שְׁבַע עֶשְׂרֵה','שְׁמוֹנֶה עֶשְׂרֵה','תְּשַׁע עֶשְׂרֵה','עֶשְׂרִים','עֶשְׂרִים וְאַחַת','עֶשְׂרִים וּשְׁתַּיִם','עֶשְׂרִים וְשָׁלוֹשׁ','עֶשְׂרִים וְאַרְבַּע'];
+function albumLine(k){ return !k ? 'עוֹד אֵין מַדְבֵּקוֹת. בּוֹאִי נְשַׂחֵק וְנַרְוִיחַ!' : k===1 ? 'יֵשׁ לָךְ מַדְבֵּקָה אַחַת!' : `יֵשׁ לָךְ ${k===2?'שְׁתֵּי':NUMS_F[k]||k} מַדְבֵּקוֹת!`; }
 function openAlbum(){
   const g=$('#albumGrid'); g.innerHTML='';
   STICKERS.forEach(([e,n],i)=>{ const own=S.stickers.includes(i);
@@ -804,7 +847,7 @@ function openAlbum(){
     if(own) s.onclick=()=>{ s.classList.remove('wobble'); void s.offsetWidth; s.classList.add('wobble'); sfx.tap(3); say(n); };
     g.append(s); });
   show('album');
-  say(S.stickers.length ? `יֵשׁ לָךְ ${S.stickers.length} מַדְבֵּקוֹת!` : 'עוֹד אֵין מַדְבֵּקוֹת. בּוֹאִי נְשַׂחֵק וְנַרְוִיחַ!');
+  say(albumLine(S.stickers.length));
 }
 function syncSeg(){ $$('#segNum button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.maxNum)); $$('#segLet button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.letterCount)); }
 $$('#segNum button').forEach(b=>b.onclick=()=>{ S.maxNum=+b.dataset.v; S.countN=0; save(); syncSeg(); });
@@ -815,6 +858,8 @@ function resetProgress(){ if(confirm('לאפס כוכבים ומדבקות?')){ 
 
 // ================= START =================
 $('#playBtn').onclick=()=>{
+  // iOS 17+: let audio play even when the ring/silent switch is on
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
   audio(); sfx.win();
   if('speechSynthesis' in window){ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }
   show('home'); owlDo('happy');
