@@ -1,17 +1,17 @@
-# Builds tools/tts_text.json: what text to actually send to Hila for each phrase key.
-# Hila misreads many pointed (niqqud) words, e.g. תִּפְסִי -> "tefsi", טַוָּס -> "teves".
+# Builds tools/tts_text.json: what text to actually send to the voice for each phrase key.
+# Hebrew TTS misreads many pointed (niqqud) words, e.g. תִּפְסִי -> "tefsi", טַוָּס -> "teves".
 # For every unique word we render several spellings, transcribe each with a phoneme recognizer,
 # score against the expected pronunciation, and keep the best. Phrases are rebuilt word by word.
 # Usage: node tools/phrases.js && python tools/pick_spelling.py && python tools/gen_audio.py
-# Deps: pip install edge-tts torch transformers librosa
-import asyncio, json, pathlib, re, warnings
-import edge_tts
-import hebspell as h
+# Deps: pip install torch transformers librosa
+import hashlib, json, pathlib, re, sys, warnings
+from concurrent.futures import ThreadPoolExecutor
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import hebspell as h, azure_tts
 
 warnings.filterwarnings("ignore")
 ROOT = pathlib.Path(__file__).resolve().parent
-CACHE = ROOT / ".tts_cache"
-VOICE, RATE, PITCH = "he-IL-HilaNeural", "-12%", "+6Hz"
+CACHE = ROOT / ".tts_cache" / re.sub(r"\W", "_", azure_tts.VOICE)
 WORD = re.compile(r"[\u05D0-\u05EA\u0591-\u05C7\u05F3]+")
 MANUAL = json.loads((ROOT / "tts_manual.json").read_text(encoding="utf-8"))
 
@@ -29,20 +29,12 @@ def variants(w):
     return out
 
 def cpath(text):
-    return CACHE / f"{text.encode().hex()[:40]}_{len(text)}.mp3"
+    return CACHE / f"{hashlib.md5(text.encode()).hexdigest()}.mp3"
 
-async def render_all(texts):
-    sem = asyncio.Semaphore(8)
-    async def one(t):
-        p = cpath(t)
-        if p.exists() and p.stat().st_size: return
-        async with sem:
-            for a in range(4):
-                try:
-                    await edge_tts.Communicate(t, VOICE, rate=RATE, pitch=PITCH).save(str(p)); return
-                except Exception:
-                    await asyncio.sleep(2 * (a + 1))
-    await asyncio.gather(*(one(t) for t in set(texts)))
+def render_all(texts):
+    todo = [t for t in set(texts) if not (cpath(t).exists() and cpath(t).stat().st_size)]
+    with ThreadPoolExecutor(6) as ex:
+        list(ex.map(lambda t: azure_tts.synth(t, cpath(t)), todo))
 
 class Ear:
     def __init__(self):
@@ -71,15 +63,16 @@ class Ear:
 def score(want, got):
     return h.dist(want, got) / max(1, len(want))
 
-BIAS = {"x": -1, "n": 0, "nh": 0.03, "m": 0.03, "y": 0.04, "ph": 0.05, "pa": 0.05, "p": 0.08}
+# Hila Dragon reads unpointed/plene text better than niqqud, so prefer it on ties
+BIAS = {"x": -1, "y": 0, "m": 0.01, "p": 0.03, "n": 0.05, "nh": 0.05, "ph": 0.02, "pa": 0.02}
 
 def main():
     phrases = json.loads((ROOT / "phrases.json").read_text(encoding="utf-8"))
-    CACHE.mkdir(exist_ok=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
     words = sorted({w for t in phrases.values() for w in WORD.findall(t)})
     plan = {w: variants(w) for w in words}
     print(len(words), "unique words,", sum(map(len, plan.values())), "variants", flush=True)
-    asyncio.run(render_all([s for vs in plan.values() for s in vs.values()]))
+    render_all([s for vs in plan.values() for s in vs.values()])
 
     ear = Ear()
     best, log = {}, []
@@ -88,7 +81,7 @@ def main():
         sc = {n: score(want, g) for n, s in vs.items() if (g := ear(s)) is not None}
         b = min(sc, key=lambda n: sc[n] + BIAS[n]) if sc else "n"
         best[w] = vs.get(b, w)
-        if b != "n": log.append(f"{w} -> {best[w]}  ({', '.join(f'{n}:{sc[n]:.2f}' for n in sc)})")
+        if b != "y": log.append(f"{w} -> {best[w]}  ({', '.join(f'{n}:{sc[n]:.2f}' for n in sc)})")
     ear.save()
     (CACHE / "word_choices.txt").write_text("\n".join(log), encoding="utf-8")
 
@@ -97,12 +90,12 @@ def main():
     print(len(log), "words respelled; see .tts_cache/word_choices.txt", flush=True)
 
     # validation: whole-phrase score, pointed original vs rebuilt text
-    asyncio.run(render_all(list(chosen.values()) + list(phrases.values())))
+    render_all(list(chosen.values()) + list(phrases.values()))
     old = new = 0
     for k, t in phrases.items():
         want = h.ipa(t)
         old += score(want, ear(t) or ""); new += score(want, ear(chosen[k]) or "")
     ear.save()
-    print(f"mean phrase error: pointed {old/len(phrases):.3f} -> chosen {new/len(phrases):.3f}")
+    print(f"mean phrase error: niqqud {old/len(phrases):.3f} -> chosen {new/len(phrases):.3f}")
 
 main()
