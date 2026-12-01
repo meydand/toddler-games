@@ -758,7 +758,7 @@ function openWorld(w){
 // ================= GAME FLOW =================
 function startGame(id){
   stopGame();
-  const def=GAMES[id]; G={id,def,round:0,total:def.total||5};
+  const def=GAMES[id]; G={id,def,round:0,total:def.total||5,used:new Set()};
   show('game'); renderDots(); nextRound();
 }
 function nextRound(){ stopGame(); $('#stage').innerHTML=''; G.def.next(); }
@@ -997,7 +997,7 @@ const GAMES = {
   }},
 
   whoSays:{ next(){
-    const pool=ANIMALS.filter(a=>a.s), a=pick(pool), st=$('#stage'), q=`מִי אוֹמֵר ${a.s}?`;
+    const pool=ANIMALS.filter(a=>a.s), a=pickNew(pool), st=$('#stage'), q=`מִי אוֹמֵר ${a.s}?`;
     const ear=h('button','ear','🔊'); ear.onclick=()=>{ owlDo('talk',1400); say(q); }; st.append(ear);
     const row=h('div','choices'); let locked=false;
     choices(a,pool).forEach((v,k)=>{ const b=h('button','choice ani',v.e); b.style.animationDelay=(.2+k*.08)+'s';
@@ -1010,7 +1010,7 @@ const GAMES = {
   }},
 
   hide:{ next(){
-    const six=shuffle(ANIMALS).slice(0,6), a=pick(six), st=$('#stage');
+    const a=pickNew(ANIMALS), six=shuffle([a,...shuffle(ANIMALS.filter(x=>x!==a)).slice(0,5)]), st=$('#stage');
     st.innerHTML=sceneBg('meadow', '<span class="prop" style="top:8%;left:10%;font-size:40px">🦋</span>');
     const sc=h('div','hide-scene'); st.append(sc); let locked=false;
     six.forEach((v,k)=>{
@@ -1024,7 +1024,7 @@ const GAMES = {
   }},
 
   safari:{ next(){
-    const sub=shuffle(ANIMALS.map((_,i)=>i).filter(i=>ANIMALS[i].h!=='sea')).slice(0,5), t=pick(sub), a=ANIMALS[t], st=$('#stage');
+    const a=pickNew(ANIMALS.filter(x=>x.h!=='sea')), t=ANIMALS.indexOf(a), sub=shuffle([t,...shuffle(ANIMALS.map((_,i)=>i).filter(i=>i!==t&&ANIMALS[i].h!=='sea')).slice(0,4)]), st=$('#stage');
     st.innerHTML=sceneBg('savanna', '<span class="prop" style="bottom:30%;left:3%">🌴</span><span class="prop" style="bottom:34%;right:6%;font-size:44px">🌳</span><span class="prop" style="bottom:2%;left:40%;font-size:34px">🌾</span>');
     floaters({mode:'walk', values:sub, target:t, lanes:3, every:1900, render:v=>`<div class="walker">${ANIMALS[v].e}</div>`, async onHit(v,f,eng){
       if(v===t){
@@ -1038,7 +1038,7 @@ const GAMES = {
   }},
 
   habitat:{ next(){
-    const a=pick(ANIMALS.filter(a=>a.h)), st=$('#stage');
+    const a=pickNew(ANIMALS.filter(a=>a.h)), st=$('#stage');
     st.innerHTML=aniCard(a,'sm',true); const card=$('#ac');
     card.onclick=()=>{ aniJump(card,a); say(a.n); };
     const row=h('div','choices'); let locked=false;
@@ -1054,7 +1054,7 @@ const GAMES = {
   }},
 
   feedAni:{ next(){
-    const pool=ANIMALS.filter(a=>a.fo), a=pick(pool), st=$('#stage');
+    const pool=ANIMALS.filter(a=>a.fo), a=pickNew(pool), st=$('#stage');
     st.innerHTML=aniCard(a,'sm'); const card=$('#ac');
     card.onclick=()=>{ aniJump(card,a); say(a.n); };
     const row=h('div','choices'); let locked=false;
@@ -1070,6 +1070,7 @@ const GAMES = {
 };
 
 // ================= ANIMAL HELPERS =================
+function pickNew(pool){ const fresh=pool.filter(a=>!G.used.has(a.e)); const a=pick(fresh.length?fresh:pool); G.used.add(a.e); return a; }
 function aniCard(a, cls='', neutral=false){
   const c = !neutral && a.h ? HABS[a.h].c : ['#d9ccff','#8b6cff'];
   return `<div class="ani-card ${cls}" id="ac" style="--c1:${c[0]};--c2:${c[1]}"><div class="big">${a.e}</div><div class="aname">${a.n}</div></div>`;
