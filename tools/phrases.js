@@ -4,8 +4,8 @@ const fs = require('fs'), path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const grab = (from, to) => { const a = html.indexOf(from), b = html.indexOf(to, a); if (a < 0 || b < 0) throw new Error('missing ' + from); return html.slice(a, b); };
 const src = grab('const NUMS', '// ================= STATE') + grab('function clipKey', '\nlet clipSet') + grab('const NUMS_F', '\nfunction openAlbum');
-const { NUMS, NUMS_M, OBJS, FOODS, qty, LETTERS, STICKERS, PRAISE, WORLDS, clipKey, albumLine } =
-  new Function(src + ';return {NUMS,NUMS_M,OBJS,FOODS,qty,LETTERS,STICKERS,PRAISE,WORLDS,clipKey,albumLine};')();
+const { NUMS, NUMS_M, OBJS, FOODS, qty, LETTERS, STICKERS, PRAISE, WORLDS, clipKey, albumLine, ANIMALS, HABS, aZeh, aSound, aExtra, aWhere, aLives, aWhatEat, aEats, aHide, aFound, aSnap } =
+  new Function(src + ';return {NUMS,NUMS_M,OBJS,FOODS,qty,LETTERS,STICKERS,PRAISE,WORLDS,clipKey,albumLine,ANIMALS,HABS,aZeh,aSound,aExtra,aWhere,aLives,aWhatEat,aEats,aHide,aFound,aSnap};')();
 
 const out = new Set();
 const add = t => out.add(t);
@@ -48,6 +48,16 @@ LETTERS.forEach(L => {
   add(`${L.n}, כְּמוֹ ${L.w}`); add(`${L.n}, כְּמוֹ ${L.w}!`);
   add(`הַמִּלָּה ${L.w} מַתְחִילָה בְּ${L.n}`);
   add(`${L.w}. בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה ${L.w}? ${L.s}... ${L.w}`);
+});
+
+// animals world
+add('נַסִּי שׁוּב'); add('קְלִיק!');
+Object.values(HABS).forEach(H => add(H.n));
+ANIMALS.forEach(a => {
+  add(a.n); add(aZeh(a)); add(aExtra(a)); add(aHide(a)); add(aFound(a)); add(aSnap(a));
+  if (a.s) { add(aSound(a)); add(`מִי אוֹמֵר ${a.s}?`); }
+  if (a.h) { add(aWhere(a)); add(aLives(a)); }
+  if (a.fo) { add(aWhatEat(a)); add(aEats(a)); add(a.fo[1]); }
 });
 
 const map = {};

@@ -93,6 +93,57 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 .world .deco{position:absolute;font-size:44px;opacity:.9}
 .w-num{background:linear-gradient(160deg,#5fc1ff,#2f86ff);--d:#1f63d1}
 .w-let{background:linear-gradient(160deg,#ff8ac0,#ff4f93);--d:#d12f72}
+.w-ani{background:linear-gradient(160deg,#6fe39a,#1fae68);--d:#138a50;grid-column:1/-1;min-height:min(22vh,180px)!important}
+.w-ani .ani-glyphs{font-size:clamp(44px,12vw,80px);letter-spacing:0}
+.worlds .world{min-height:min(30vh,260px)}
+
+/* ---------- Animals ---------- */
+.scene{position:absolute;inset:0;border-radius:30px;overflow:hidden;box-shadow:var(--shadow);background:linear-gradient(180deg,#8fdcff 0%,#dff7ff 56%,#a6e27e 56%,#5cbc48 100%)}
+.scene.meadow{background:linear-gradient(180deg,#8fdcff 0%,#dff7ff 26%,#a6e27e 26%,#5cbc48 100%)}
+.scene.savanna{background:linear-gradient(180deg,#ffc98a 0%,#fff0c9 50%,#f3d175 50%,#d8a443 100%)}
+.scene .sun{position:absolute;top:16px;right:22px;width:64px;height:64px;border-radius:50%;background:radial-gradient(#fff7b0,#ffc928);box-shadow:0 0 40px 12px rgba(255,214,80,.6);animation:sunpulse 3s ease-in-out infinite}
+.scene .cloud{position:absolute;font-size:54px;animation:drift linear infinite;opacity:.95}
+.scene .prop{position:absolute;font-size:60px;line-height:1}
+.ani-card{position:relative;width:min(86vw,420px);height:min(48vh,400px);border-radius:40px;background:linear-gradient(170deg,var(--c1),var(--c2));box-shadow:var(--shadow),inset 0 -10px 0 rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;animation:pop .45s ease;overflow:hidden}
+.ani-card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.55),transparent 50%)}
+.ani-card.sm{height:min(30vh,250px);width:min(70vw,320px)}
+.ani-card .big{position:relative;font-size:clamp(120px,36vw,210px);line-height:1;animation:breathe 2.4s ease-in-out infinite;filter:drop-shadow(0 10px 6px rgba(0,0,0,.2))}
+.ani-card.sm .big{font-size:clamp(90px,24vw,150px)}
+.ani-card.jump .big{animation:jump .6s ease}
+@keyframes jump{30%{transform:translateY(-40px) scale(1.12,.9)}60%{transform:translateY(0) scale(.92,1.08)}}
+.ani-card .aname{position:relative;font-weight:900;font-size:clamp(40px,11vw,64px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.2)}
+.sbub{position:absolute;top:16px;left:16px;z-index:3;background:#fff;border-radius:22px 22px 22px 4px;padding:6px 16px;font-weight:900;font-size:clamp(22px,6vw,32px);color:var(--purple-d);box-shadow:0 6px 14px rgba(0,0,0,.15);animation:pop .3s ease;pointer-events:none}
+.note{position:absolute;z-index:3;font-size:34px;animation:noteUp 1.3s ease-out forwards;pointer-events:none}
+@keyframes noteUp{to{transform:translateY(-130px) rotate(25deg);opacity:0}}
+.ear{width:clamp(130px,36vw,190px);aspect-ratio:1;border-radius:50%;background:linear-gradient(150deg,#ffd080,#ff9020);font-size:clamp(70px,20vw,100px);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 0 #d66f00,0 18px 30px rgba(0,0,0,.18);position:relative;animation:pop .4s ease;margin-bottom:24px}
+.ear::after,.ear::before{content:"";position:absolute;inset:-10px;border-radius:50%;border:5px solid rgba(255,160,40,.55);animation:ring 1.8s ease-out infinite}
+.ear::before{animation-delay:.9s}
+@keyframes ring{from{transform:scale(.9);opacity:1}to{transform:scale(1.45);opacity:0}}
+.ear:active{transform:translateY(6px)}
+.choice.ani{font-size:clamp(60px,17vw,110px);line-height:1}
+.hab{width:clamp(100px,28vw,180px);aspect-ratio:1;border-radius:30px;background:linear-gradient(160deg,var(--c1),var(--c2));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 9px 0 rgba(0,0,0,.14),0 16px 24px rgba(60,40,140,.14);animation:pop .4s ease backwards;transition:transform .12s}
+.hab .he{font-size:clamp(50px,14vw,84px);line-height:1}
+.hab .hn{font-weight:900;font-size:clamp(20px,5.4vw,30px);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.hab.right{transform:scale(1.12)}
+.hab:active{transform:translateY(6px)}
+.hide-scene{position:relative;z-index:1;width:100%;flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);padding:14vh 8px 8px}
+.bush{position:relative;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
+.bush .leaf{position:relative;z-index:2;font-size:clamp(84px,24vw,140px);line-height:.85;transform-origin:50% 100%;filter:drop-shadow(0 6px 4px rgba(0,0,0,.2));animation:pop .4s ease backwards}
+.bush .critter{position:absolute;bottom:35%;left:50%;z-index:1;font-size:clamp(56px,16vw,96px);line-height:1;transform:translate(-50%,40%) scale(.3);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.bush.open .critter{transform:translate(-50%,-50%) scale(1);opacity:1;z-index:3}
+.bush.found .critter span{display:inline-block;animation:hop .45s ease 3}
+.bush.rustle .leaf{animation:wobble .5s ease}
+.float-area.walk .floater{animation:swim linear forwards}
+.walker{font-size:clamp(84px,23vw,130px);line-height:1;animation:waddle .45s ease-in-out infinite alternate;filter:drop-shadow(0 10px 4px rgba(0,0,0,.22))}
+@keyframes waddle{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-10px)}}
+.floater.nope .walker{animation:wobble .5s ease}
+.floater.hit .walker{animation:snapped .9s ease forwards}
+@keyframes snapped{30%{transform:scale(1.4)}100%{transform:scale(1.4);opacity:0}}
+.flash{position:fixed;inset:0;background:#fff;z-index:60;pointer-events:none;animation:flash .5s ease-out forwards}
+@keyframes flash{from{opacity:.95}to{opacity:0}}
+.polaroid{position:absolute;left:50%;top:46%;z-index:5;background:#fff;padding:12px 12px 44px;border-radius:8px;box-shadow:0 20px 40px rgba(0,0,0,.3);transform:translate(-50%,-50%) rotate(-6deg);animation:polar .55s cubic-bezier(.3,1.5,.5,1) backwards}
+.polaroid .pbg{border-radius:4px;padding:8px 22px;font-size:clamp(90px,26vw,140px);line-height:1.1;background:linear-gradient(#bfe9ff,#fff2c4)}
+@keyframes polar{from{transform:translate(-50%,-50%) rotate(25deg) scale(0)}}
 .home-actions{display:flex;gap:14px;margin-top:14px;flex-wrap:wrap;justify-content:center}
 .soft-btn{background:#fff;border-radius:999px;padding:12px 22px;font-weight:800;font-size:22px;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px}
 .soft-btn:active{transform:scale(.95)}
@@ -256,7 +307,7 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 @keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
 
 @media (max-height:640px){.buddy-row .owl{width:58px}.bubble{font-size:18px;padding:8px 14px}}
-@media (orientation:landscape) and (max-height:500px){.worlds{grid-template-columns:1fr 1fr}.world{min-height:150px}.home-hero .owl{width:90px}}
+@media (orientation:landscape) and (max-height:500px){.worlds{grid-template-columns:1fr 1fr 1fr}.world,.worlds .world,.w-ani{min-height:150px!important;grid-column:auto}.home-hero .owl{width:90px}}
 </style>
 </head>
 <body>
@@ -279,7 +330,7 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
   <section id="splash" class="screen active">
     <div class="owl-slot idle"></div>
     <div class="title">לוֹמְדִים עִם יַנְשׁוּפִי</div>
-    <div class="subtitle">מִסְפָּרִים · אוֹתִיּוֹת · מַדְבֵּקוֹת</div>
+    <div class="subtitle">מִסְפָּרִים · אוֹתִיּוֹת · חַיּוֹת</div>
     <button class="play-btn" id="playBtn" aria-label="התחל">▶</button>
   </section>
 
@@ -301,6 +352,10 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
       <button class="world w-let" onclick="openWorld('letters')">
         <span class="deco" style="top:10px;right:14px">🦁</span><span class="deco" style="bottom:8px;left:12px">🐠</span>
         <span class="glyphs">אבג</span><span class="wname">אוֹתִיּוֹת</span>
+      </button>
+      <button class="world w-ani" onclick="openWorld('animals')">
+        <span class="deco" style="top:10px;right:14px">🌴</span><span class="deco" style="bottom:8px;left:12px">🐾</span>
+        <span class="glyphs ani-glyphs">🦁🐮🐵</span><span class="wname">חַיּוֹת</span>
       </button>
     </div>
     <div class="home-actions">
@@ -407,6 +462,54 @@ const STICKERS = [
   ['🌈','קֶשֶׁת'],['🚀','חֲלָלִית'],['🍩','סוּפְגָּנִיָּה'],['🎠','קָרוּסֶלָה'],['🧁','קַפְּקֵייק'],['🐲','דְּרָקוֹן'],
   ['🦜','תֻּכִּי'],['🐬','דּוֹלְפִין'],['🐯','נָמֵר'],['🐮','פָּרָה'],['🦔','קִפּוֹד'],['🐰','אַרְנָב'],
 ];
+// Animals: n name, d with article, m masculine (for אומר/אומרת, גר/גרה, זה/זו), s sound, f fact, h habitat, fo food
+const A = (e,n,d,m,o={}) => ({e,n,d,m,...o});
+const ANIMALS = [
+  A('🐶','כֶּלֶב','הַכֶּלֶב',1,{s:'הַב הַב',h:'farm',fo:['🦴','עֶצֶם']}),
+  A('🐱','חָתוּל','הֶחָתוּל',1,{s:'מְיָאוּ',h:'farm',fo:['🥛','חָלָב']}),
+  A('🐮','פָּרָה','הַפָּרָה',0,{s:'מוּ',h:'farm',fo:['🌿','עֵשֶׂב']}),
+  A('🐓','תַּרְנְגוֹל','הַתַּרְנְגוֹל',1,{s:'קוּקוּרִיקוּ',h:'farm',fo:['🌽','תִּירָס']}),
+  A('🦆','בַּרְוָז','הַבַּרְוָז',1,{s:'גַּע גַּע',h:'farm'}),
+  A('🐑','כִּבְשָׂה','הַכִּבְשָׂה',0,{s:'מֶה מֶה',h:'farm'}),
+  A('🐷','חֲזִיר','הַחֲזִיר',1,{s:'אוֹינְק אוֹינְק',h:'farm'}),
+  A('🐭','עַכְבָּר','הָעַכְבָּר',1,{s:'צִיף צִיף',h:'farm',fo:['🧀','גְּבִינָה']}),
+  A('🐴','סוּס','הַסּוּס',1,{f:'אֶפְשָׁר לִרְכֹּב עַל הַסּוּס!',h:'farm'}),
+  A('🐰','אַרְנָב','הָאַרְנָב',1,{f:'לָאַרְנָב יֵשׁ אָזְנַיִם אֲרֻכּוֹת!',h:'farm',fo:['🥕','גֶּזֶר']}),
+  A('🦁','אַרְיֵה','הָאַרְיֵה',1,{f:'הָאַרְיֵה הוּא מֶלֶךְ הַחַיּוֹת!',h:'jungle'}),
+  A('🐘','פִּיל','הַפִּיל',1,{f:'לַפִּיל יֵשׁ חֶדֶק אָרֹךְ!',h:'jungle'}),
+  A('🐵','קוֹף','הַקּוֹף',1,{s:'אוּ אוּ אָה אָה',h:'jungle',fo:['🍌','בָּנָנָה']}),
+  A('🦒','גִּ׳ירָפָה','הַגִּ׳ירָפָה',0,{f:'לַגִּ׳ירָפָה יֵשׁ צַוָּאר אָרֹךְ!',h:'jungle'}),
+  A('🦓','זֶבְּרָה','הַזֶּבְּרָה',0,{f:'לַזֶּבְּרָה יֵשׁ פַּסִּים!',h:'jungle'}),
+  A('🐯','נָמֵר','הַנָּמֵר',1,{f:'הַנָּמֵר רָץ מַהֵר מְאוֹד!',h:'jungle'}),
+  A('🐍','נָחָשׁ','הַנָּחָשׁ',1,{f:'הַנָּחָשׁ זוֹחֵל בְּלִי רַגְלַיִם!',h:'jungle'}),
+  A('🐊','תַּנִּין','הַתַּנִּין',1,{f:'לַתַּנִּין יֵשׁ הַרְבֵּה שִׁנַּיִם!',h:'jungle'}),
+  A('🐟','דָּג','הַדָּג',1,{s:'בְּלוּבּ בְּלוּבּ',h:'sea'}),
+  A('🐬','דּוֹלְפִין','הַדּוֹלְפִין',1,{f:'הַדּוֹלְפִין קוֹפֵץ מֵעַל הַמַּיִם!',h:'sea'}),
+  A('🐙','תְּמָנוּן','הַתְּמָנוּן',1,{f:'לַתְּמָנוּן יֵשׁ שְׁמוֹנֶה רַגְלַיִם!',h:'sea'}),
+  A('🦀','סַרְטָן','הַסַּרְטָן',1,{f:'הַסַּרְטָן הוֹלֵךְ הַצִּדָּה!',h:'sea'}),
+  A('🐳','לִוְיָתָן','הַלִּוְיָתָן',1,{f:'הַלִּוְיָתָן גָּדוֹל מְאוֹד מְאוֹד!',h:'sea'}),
+  A('🦉','יַנְשׁוּף','הַיַּנְשׁוּף',1,{s:'הוּ הוּ'}),
+  A('🐸','צְפַרְדֵּעַ','הַצְּפַרְדֵּעַ',0,{s:'קְוָוה קְוָוה'}),
+  A('🐢','צָב','הַצָּב',1,{f:'הַצָּב הוֹלֵךְ לְאַט לְאַט'}),
+  A('🐧','פִּינְגְּוִין','הַפִּינְגְּוִין',1,{f:'הַפִּינְגְּוִין אוֹהֵב קֹר!'}),
+  A('🐝','דְּבוֹרָה','הַדְּבוֹרָה',0,{f:'הַדְּבוֹרָה עוֹשָׂה דְּבַשׁ!'}),
+  A('🐻','דֹּב','הַדֹּב',1,{f:'הַדֹּב גָּדוֹל וְחָזָק!',fo:['🍯','דְּבַשׁ']}),
+];
+const HABS = {
+  farm:{e:'🚜',n:'חַוָּה',b:'בַּחַוָּה',c:['#d6f7a8','#7cc94e']},
+  sea:{e:'🌊',n:'יָם',b:'בַּיָּם',c:['#a6e4ff','#3f9cf0']},
+  jungle:{e:'🌴',n:'גּ׳וּנְגֶּל',b:'בַּגּ׳וּנְגֶּל',c:['#ffe08a','#ff9a3c']},
+};
+const aZeh = a => `${a.m?'זֶה':'זוֹ'} ${a.n}!`;
+const aSound = a => `${a.d} ${a.m?'אוֹמֵר':'אוֹמֶרֶת'} ${a.s}!`;
+const aExtra = a => a.s ? aSound(a) : a.f;
+const aWhere = a => `אֵיפֹה ${a.m?'גָּר':'גָּרָה'} ${a.d}?`;
+const aLives = a => `${a.d} ${a.m?'גָּר':'גָּרָה'} ${HABS[a.h].b}!`;
+const aWhatEat = a => `מָה ${a.m?'אוֹכֵל':'אוֹכֶלֶת'} ${a.d}?`;
+const aEats = a => `${a.d} ${a.m?'אוֹכֵל':'אוֹכֶלֶת'} ${a.fo[1]}!`;
+const aHide = a => `אֵיפֹה ${a.d}? בּוֹאִי נְחַפֵּשׂ!`;
+const aFound = a => `מָצָאת אֶת ${a.d}!`;
+const aSnap = a => `צַלְּמִי אֶת ${a.d}!`;
 const PRAISE = ['כָּל הַכָּבוֹד!','מְצֻיָּן!','יוֹפִי!','אַתְּ אַלּוּפָה!','וָואוּ, נָכוֹן!','אֵיזוֹ חֲכָמָה!'];
 
 const WORLDS = {
@@ -424,11 +527,19 @@ const WORLDS = {
     {id:'memory',t:'מִשְׂחַק זִכָּרוֹן',e:'🃏',c:['#c4b1ff','#7c5cff']},
     {id:'firstLetter',t:'בְּאֵיזוֹ אוֹת?',e:'🍌',c:['#7ff0b8','#20b878']},
   ]},
+  animals:{title:'עוֹלַם הַחַיּוֹת',say:'עוֹלַם הַחַיּוֹת! בְּמָה נְשַׂחֵק?',games:[
+    {id:'meet',t:'מַכִּירִים חַיּוֹת',e:'🐮',c:['#7ff0b8','#20b878']},
+    {id:'whoSays',t:'מִי אוֹמֵר?',e:'🔊',c:['#ffd080','#ff9020']},
+    {id:'hide',t:'מַחֲבוֹאִים',e:'🌳',c:['#c4b1ff','#7c5cff']},
+    {id:'safari',t:'סָפָארִי צִלּוּמִים',e:'📸',c:['#ffa6cf','#ff4f93']},
+    {id:'habitat',t:'אֵיפֹה הֵם גָּרִים?',e:'🏡',c:['#7fd0ff','#3f8cff']},
+    {id:'feedAni',t:'מָה הֵם אוֹכְלִים?',e:'🍌',c:['#fff07a','#f5b400']},
+  ]},
 };
 
 // ================= STATE =================
 const KEY = 'yanshufi-v1';
-const S = Object.assign({stars:0,stickers:[],maxNum:5,letterCount:22,countN:0,learnIdx:-1}, JSON.parse(localStorage.getItem(KEY)||'{}'));
+const S = Object.assign({stars:0,stickers:[],maxNum:5,letterCount:22,countN:0,learnIdx:-1,aniIdx:-1}, JSON.parse(localStorage.getItem(KEY)||'{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 let currentWorld = 'numbers', G = null;
 let timers = [], cleanups = [];
@@ -685,7 +796,7 @@ function floaters({mode, values, target, render, onHit, every=1500, lanes=4}){
     const f=h('div','floater',render(v)); f.dataset.v=v;
     lane=(lane+1)%lanes; const pos=laneOrder[lane]/lanes*100 + Math.random()*(60/lanes);
     if(mode==='rise'){ f.style.left=`calc(${pos*0.82}% + 2%)`; f.style.animationDuration=(7+Math.random()*2.5)+'s'; }
-    else { f.style.top=`calc(${pos*0.72}% + 2%)`; f.style.animationDuration=(8+Math.random()*3)+'s'; }
+    else { const [k,b] = mode==='walk' ? [.42,36] : [.72,2]; f.style.top=`calc(${pos*k}% + ${b}%)`; f.style.animationDuration=(8+Math.random()*3)+'s'; }
     f.style.animationDelay=(-delay)+'s';
     f.onanimationend=e=>{ if(e.target===f) f.remove(); };
     f.onclick=()=>{ if(!alive||f.classList.contains('hit')) return; onHit(v,f,api); };
@@ -871,7 +982,107 @@ const GAMES = {
     st.append(row);
     buddy(`בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה ${L.w}?`, `${L.w}. בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה ${L.w}? ${L.s}... ${L.w}`);
   }},
+
+  // ---------- ANIMALS ----------
+  meet:{ next(){
+    const i = S.aniIdx = (S.aniIdx+1) % ANIMALS.length; save();
+    const a=ANIMALS[i], st=$('#stage');
+    st.innerHTML=aniCard(a); const card=$('#ac');
+    card.onclick=()=>{ sfx.tap(3); aniJump(card,a); say([a.n, aExtra(a)]); };
+    later(()=>aniJump(card,a), 1300);
+    buddy(aZeh(a), [aZeh(a), aExtra(a)]).then(()=>{
+      if(G?.id!=='meet' || !card.isConnected || $('.next-btn')) return;
+      const nb=h('button','next-btn','⬅'); nb.onclick=()=>{ nb.remove(); win(); }; st.append(nb);
+    });
+  }},
+
+  whoSays:{ next(){
+    const pool=ANIMALS.filter(a=>a.s), a=pick(pool), st=$('#stage'), q=`מִי אוֹמֵר ${a.s}?`;
+    const ear=h('button','ear','🔊'); ear.onclick=()=>{ owlDo('talk',1400); say(q); }; st.append(ear);
+    const row=h('div','choices'); let locked=false;
+    choices(a,pool).forEach((v,k)=>{ const b=h('button','choice ani',v.e); b.style.animationDelay=(.2+k*.08)+'s';
+      b.onclick=async()=>{ if(locked) return;
+        if(v===a){ locked=true; b.classList.add('right'); sparks(b); $$('.choice').forEach(x=>x!==b&&x.classList.add('dim')); await say(aZeh(a)); win(aSound(a)); }
+        else { shake(b); say([aZeh(v), aSound(v)]); }
+      }; row.append(b); });
+    st.append(row);
+    buddy(`${q} 🤔`, q);
+  }},
+
+  hide:{ next(){
+    const six=shuffle(ANIMALS).slice(0,6), a=pick(six), st=$('#stage');
+    st.innerHTML=sceneBg('meadow', '<span class="prop" style="top:8%;left:10%;font-size:40px">🦋</span>');
+    const sc=h('div','hide-scene'); st.append(sc); let locked=false;
+    six.forEach((v,k)=>{
+      const b=h('div','bush',`<div class="critter"><span>${v.e}</span></div><div class="leaf" style="animation-delay:${k*.06}s">${pick(['🌳','🌲','🌳'])}</div>`);
+      b.onclick=async()=>{ if(locked||b.classList.contains('open')) return;
+        b.classList.remove('rustle'); void b.offsetWidth; b.classList.add('rustle','open'); b.querySelector('.leaf').style.animationDelay='0s';
+        if(v===a){ locked=true; b.classList.add('found'); sfx.pop(); sparks(b); await say(aZeh(a)); win(aFound(a)); }
+        else { sfx.tap(2); say(aZeh(v)); later(()=>b.classList.remove('open'),1700); }
+      }; sc.append(b); });
+    buddy(`אֵיפֹה ${a.d}? 🔍`, aHide(a));
+  }},
+
+  safari:{ next(){
+    const sub=shuffle(ANIMALS.map((_,i)=>i).filter(i=>ANIMALS[i].h!=='sea')).slice(0,5), t=pick(sub), a=ANIMALS[t], st=$('#stage');
+    st.innerHTML=sceneBg('savanna', '<span class="prop" style="bottom:30%;left:3%">🌴</span><span class="prop" style="bottom:34%;right:6%;font-size:44px">🌳</span><span class="prop" style="bottom:2%;left:40%;font-size:34px">🌾</span>');
+    floaters({mode:'walk', values:sub, target:t, lanes:3, every:1900, render:v=>`<div class="walker">${ANIMALS[v].e}</div>`, async onHit(v,f,eng){
+      if(v===t){
+        f.classList.add('hit'); eng.stop(); sfx.pop();
+        const fl=h('div','flash'); document.body.append(fl); setTimeout(()=>fl.remove(),600);
+        st.append(h('div','polaroid',`<div class="pbg">${a.e}</div>`));
+        await say('קְלִיק!'); win(aZeh(a));
+      } else { f.classList.remove('nope'); void f.offsetWidth; f.classList.add('nope'); sfx.no(); say(aZeh(ANIMALS[v])); }
+    }});
+    buddy(`📸 ${aSnap(a)}`, aSnap(a));
+  }},
+
+  habitat:{ next(){
+    const a=pick(ANIMALS.filter(a=>a.h)), st=$('#stage');
+    st.innerHTML=aniCard(a,'sm',true); const card=$('#ac');
+    card.onclick=()=>{ aniJump(card,a); say(a.n); };
+    const row=h('div','choices'); let locked=false;
+    shuffle(Object.keys(HABS)).forEach((k,i)=>{ const H=HABS[k];
+      const b=h('button','hab',`<span class="he">${H.e}</span><span class="hn">${H.n}</span>`);
+      b.style.setProperty('--c1',H.c[0]); b.style.setProperty('--c2',H.c[1]); b.style.animationDelay=(.2+i*.08)+'s';
+      b.onclick=async()=>{ if(locked) return;
+        if(k===a.h){ locked=true; b.classList.add('right'); fly(card.querySelector('.big'), b, a.e); sparks(b); sfx.whoosh(); await say(aLives(a)); win(); }
+        else { shake(b); say([H.n, 'נַסִּי שׁוּב']); }
+      }; row.append(b); });
+    st.append(row);
+    buddy(`${aWhere(a)} 🏡`, [aZeh(a), aWhere(a)]);
+  }},
+
+  feedAni:{ next(){
+    const pool=ANIMALS.filter(a=>a.fo), a=pick(pool), st=$('#stage');
+    st.innerHTML=aniCard(a,'sm'); const card=$('#ac');
+    card.onclick=()=>{ aniJump(card,a); say(a.n); };
+    const row=h('div','choices'); let locked=false;
+    choices(a,pool).forEach((v,k)=>{ const b=h('button','choice ani',v.fo[0]); b.style.animationDelay=(.2+k*.08)+'s';
+      b.onclick=async()=>{ if(locked) return;
+        if(v===a){ locked=true; b.classList.add('right'); b.style.visibility='hidden'; fly(b, card.querySelector('.big'), a.fo[0]);
+          setTimeout(()=>{ sfx.chomp(); aniJump(card,{}); },450); await say(aEats(a)); win(); }
+        else { shake(b); say([v.fo[1], 'נַסִּי שׁוּב']); }
+      }; row.append(b); });
+    st.append(row);
+    buddy(`${aWhatEat(a)} 🤔`, aWhatEat(a));
+  }},
 };
+
+// ================= ANIMAL HELPERS =================
+function aniCard(a, cls='', neutral=false){
+  const c = !neutral && a.h ? HABS[a.h].c : ['#d9ccff','#8b6cff'];
+  return `<div class="ani-card ${cls}" id="ac" style="--c1:${c[0]};--c2:${c[1]}"><div class="big">${a.e}</div><div class="aname">${a.n}</div></div>`;
+}
+function aniJump(el, a){
+  el.classList.remove('jump'); void el.offsetWidth; el.classList.add('jump');
+  if(!a.s) return;
+  el.querySelector('.sbub')?.remove(); const b=h('div','sbub',a.s+'!'); el.append(b); setTimeout(()=>b.remove(),1800);
+  for(let i=0;i<3;i++){ const n=h('div','note',pick(['🎵','🎶'])); n.style.left=(15+rand(70))+'%'; n.style.top='45%'; n.style.animationDelay=(i*.15)+'s'; el.append(n); setTimeout(()=>n.remove(),1800); }
+}
+function sceneBg(kind, props=''){
+  return `<div class="scene ${kind}"><div class="sun"></div>${[0,1].map(i=>`<span class="cloud" style="top:${6+i*13}%;animation-duration:${26+i*9}s;animation-delay:-${i*11+3}s">☁️</span>`).join('')}${props}</div>`;
+}
 
 // ================= ALBUM / SETTINGS =================
 const NUMS_F = [...NUMS, 'אַחַת עֶשְׂרֵה','שְׁתֵּים עֶשְׂרֵה','שְׁלוֹשׁ עֶשְׂרֵה','אַרְבַּע עֶשְׂרֵה','חֲמֵשׁ עֶשְׂרֵה','שֵׁשׁ עֶשְׂרֵה','שְׁבַע עֶשְׂרֵה','שְׁמוֹנֶה עֶשְׂרֵה','תְּשַׁע עֶשְׂרֵה','עֶשְׂרִים','עֶשְׂרִים וְאַחַת','עֶשְׂרִים וּשְׁתַּיִם','עֶשְׂרִים וְשָׁלוֹשׁ','עֶשְׂרִים וְאַרְבַּע'];
