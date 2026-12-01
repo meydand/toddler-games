@@ -563,8 +563,31 @@ function buddy(text, speech){
 $('#buddyRow').onclick = () => { owlDo('talk',1400); say(lastLine); };
 
 // ================= SOUND FX =================
-let actx;
-function audio(){ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); return actx; }
+let actx, actxStale = false;
+function newCtx(){
+  if (actx) { try{ actx.close(); }catch(e){} }
+  actx = new (window.AudioContext||window.webkitAudioContext)(); actxStale = false;
+}
+function audio(){
+  if(!actx || actx.state==='closed') newCtx();
+  if(actx.state!=='running') actx.resume().catch(()=>{});
+  return actx;
+}
+// iOS Safari: after lock/background the context becomes 'interrupted' or silently dead.
+// On the first tap after returning, rebuild it inside the gesture and play a silent blip to unlock output.
+function unlockAudio(){
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  if (!actx) return;
+  if (actxStale || actx.state==='closed') newCtx();
+  const a = audio();
+  try{ const b=a.createBuffer(1,1,22050), s=a.createBufferSource(); s.buffer=b; s.connect(a.destination); s.start(0); }catch(e){}
+  setTimeout(()=>{ if(actx===a && a.state!=='running') { newCtx(); audio(); } }, 300);
+}
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev, unlockAudio, {capture:true, passive:true}));
+function markStale(){ actxStale = true; stopSpeech(); }
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) markStale(); });
+window.addEventListener('pagehide', markStale);
+window.addEventListener('pageshow', e=>{ if(e.persisted) markStale(); });
 function tone(f, t0, dur, type='triangle', vol=.16, f2){
   try{ const a=audio(), o=a.createOscillator(), g=a.createGain(), t=a.currentTime+t0;
     o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
